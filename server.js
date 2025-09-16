@@ -3,6 +3,18 @@ const app = express();
 
 app.use(express.json());
 
+// Replace with your secret API key
+const API_KEY = process.env.API_KEY || "my-secret-key";
+
+// Middleware to check API key
+app.use((req, res, next) => {
+  const clientKey = req.headers["x-api-key"];
+  if (!clientKey || clientKey !== API_KEY) {
+    return res.status(401).json({ message: "Unauthorized: Invalid or missing API key." });
+  }
+  next();
+});
+
 app.post("/review-pr", (req, res) => {
   const { prLink } = req.body;
 
@@ -10,7 +22,7 @@ app.post("/review-pr", (req, res) => {
     return res.json({ message: "Please provide a link to the PR." });
   }
 
-  // Simple regex to validate Bitbucket PR links
+  // Simple regex for Bitbucket PR links
   const bitbucketRegex = /^https?:\/\/bitbucket\.org\/[\w-]+\/[\w.-]+\/pull-requests\/\d+$/;
 
   if (!bitbucketRegex.test(prLink)) {
